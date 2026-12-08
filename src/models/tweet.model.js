@@ -6,6 +6,10 @@ const tweetSchema = new mongoose.Schema({
         type : mongoose.Schema.Types.ObjectId,
         ref : "User"
     },
+    title:{
+        type : string,
+        required : true
+    },    
     content:{
         type : string,
         required : true
