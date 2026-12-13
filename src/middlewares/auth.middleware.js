@@ -8,7 +8,7 @@ export const verifyJWT = asyncHandler(async(req,res,next)=>{
     
     try {
         const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ","")
-        console.log(token);
+        // console.log(token);
         
     
         if(!token){
@@ -16,11 +16,11 @@ export const verifyJWT = asyncHandler(async(req,res,next)=>{
         }
     
         const decodedToken = jwt.verify(token,process.env.ACCESS_TOKEN_SECRET)
-        console.log(decodedToken);
+        // console.log(decodedToken);
         
     
         const user = await User.findById(decodedToken?._id).select("-password -refreshToken")
-        console.log(user);
+        // console.log(user);
         
         if(!user){throw new ApiError(401,"Invalid acccess token")}
     
