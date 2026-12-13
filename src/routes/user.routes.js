@@ -16,14 +16,20 @@ import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
+
+/**
+ * @swagger
+ * tags:
+ *   - name: Users
+ *     description: User authentication and profile management
+ */
+
 /**
  * @swagger
  * /api/v1/users/register:
  *   post:
  *     summary: Register a new user
- *     description: Creates a new user account with profile details, avatar image, and optional cover image.
- *     tags:
- *       - Users
+ *     tags: [Users]
  *     requestBody:
  *       required: true
  *       content:
@@ -43,10 +49,10 @@ const router = Router();
  *               email:
  *                 type: string
  *                 format: email
- *                 example: johndoe@example.com
+ *                 example: john@example.com
  *               username:
  *                 type: string
- *                 example: johndoe123
+ *                 example: johndoe
  *               password:
  *                 type: string
  *                 format: password
@@ -54,54 +60,19 @@ const router = Router();
  *               avatar:
  *                 type: string
  *                 format: binary
- *                 description: User profile avatar image (Required)
  *               coverImage:
  *                 type: string
  *                 format: binary
- *                 description: User profile cover image (Optional)
  *     responses:
  *       201:
  *         description: User registered successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 201
- *                 data:
- *                   type: object
- *                   properties:
- *                     _id:
- *                       type: string
- *                       example: 65a1b2c3d4e5f67890123456
- *                     username:
- *                       type: string
- *                       example: johndoe123
- *                     email:
- *                       type: string
- *                       example: johndoe@example.com
- *                     fullname:
- *                       type: string
- *                       example: John Doe
- *                     avatar:
- *                       type: string
- *                       example: https://cloudinary.com
- *                     coverImage:
- *                       type: string
- *                       example: https://cloudinary.com
- *                 message:
- *                   type: string
- *                   example: User registered successfully
  *       400:
- *         description: Validation error (missing required fields or avatar file)
+ *         description: Required fields or avatar missing
  *       409:
- *         description: User with email or username already exists
+ *         description: User already exists
  *       500:
  *         description: Internal server error
  */
-
 router.route("/register").post(
     upload.fields([
         {
@@ -116,52 +87,270 @@ router.route("/register").post(
     registerUser
 )
 
-// Login route
 /**
  * @swagger
- *
- * /login:
+ * /api/v1/users/login:
  *   post:
- *     tags:
- *       - Users
- *     produces:
- *       - application/json
- *     parameters:
- *       - name: username
- *         in: formData
- *         required: true
- *         type: string
- *       - name: password
- *         in: formData
- *         required: true
- *         type: string
+ *     summary: Login user
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - password
+ *             properties:
+ *               username:
+ *                 type: string
+ *                 example: johndoe
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: john@example.com
+ *               password:
+ *                 type: string
+ *                 format: password
+ *     responses:
+ *       200:
+ *         description: User logged in successfully. Access and refresh tokens are returned and stored in cookies.
+ *       400:
+ *         description: Username or email missing
+ *       401:
+ *         description: Invalid password
+ *       404:
+ *         description: User not found
  */
+// Login route
 router.route("/login").post(loginUser)
 
+/**
+ * @swagger
+ * /api/v1/users/logout:
+ *   post:
+ *     summary: Logout current user
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User logged out successfully
+ *       401:
+ *         description: Unauthorized
+ */
 // securedRoutes
 router.route("/logout").post(verifyJWT , logoutUser)
 
+
+/**
+ * @swagger
+ * /api/v1/users/refresh-token:
+ *   post:
+ *     summary: Refresh access token
+ *     tags: [Users]
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Access token refreshed successfully
+ *       401:
+ *         description: Invalid or expired refresh token
+ */
 // refresh accesstokens token
 router.route("/refresh-token").post(refreshAccesstoken)
 
+/**
+ * @swagger
+ * /api/v1/users/change-password:
+ *   patch:
+ *     summary: Change current user's password
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - oldPassword
+ *               - newPassword
+ *             properties:
+ *               oldPassword:
+ *                 type: string
+ *                 format: password
+ *               newPassword:
+ *                 type: string
+ *                 format: password
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ *       401:
+ *         description: Incorrect old password or unauthorized
+ */
 // change user password
 router.route("/change-password").patch(verifyJWT,changeCurrentUserPassword)
 
+
+/**
+ * @swagger
+ * /api/v1/users/get-user:
+ *   get:
+ *     summary: Get current logged-in user
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Current user fetched successfully
+ *       401:
+ *         description: Unauthorized
+ */
 // get user details
 router.route("/get-user").get(verifyJWT,getCurrentUser)
 
+/**
+ * @swagger
+ * /api/v1/users/update-user:
+ *   patch:
+ *     summary: Update user account details
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - fullname
+ *               - email
+ *             properties:
+ *               fullname:
+ *                 type: string
+ *                 example: John Doe
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: john@example.com
+ *     responses:
+ *       200:
+ *         description: Account details updated successfully
+ *       401:
+ *         description: Unauthorized
+ */
 // update user details
 router.route("/update-user").patch(verifyJWT,updateAccountDetails)
 
+/**
+ * @swagger
+ * /api/v1/users/update-avatar:
+ *   patch:
+ *     summary: Update user avatar
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - avatar
+ *             properties:
+ *               avatar:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Avatar updated successfully
+ *       401:
+ *         description: Unauthorized
+ */
 // update avatar details
 router.route("/update-avatar").patch(verifyJWT,upload.single("avatar"), updateUserAvatar)
 
+/**
+ * @swagger
+ * /api/v1/users/update-coverimage:
+ *   patch:
+ *     summary: Update user cover image
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - coverImage
+ *             properties:
+ *               coverImage:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Cover image updated successfully
+ *       401:
+ *         description: Unauthorized
+ */
 // update coverImage details
 router.route("/update-coverimage").patch(verifyJWT,upload.single("coverImage"), updateUserCoverImage)
 
+
+/**
+ * @swagger
+ * /api/v1/users/c/{username}:
+ *   get:
+ *     summary: Get user channel profile
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: username
+ *         required: true
+ *         schema:
+ *           type: string
+ *         example: johndoe
+ *     responses:
+ *       200:
+ *         description: User channel profile fetched successfully
+ *       404:
+ *         description: Channel not found
+ *       401:
+ *         description: Unauthorized
+ */
 // get user Channel profile
 router.route("/c/:username").get(verifyJWT,getUserChannelProfile)
 
+/**
+ * @swagger
+ * /api/v1/users/history:
+ *   get:
+ *     summary: Get current user's watch history
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Watch history fetched successfully
+ *       401:
+ *         description: Unauthorized
+ */
 // get user Watch
 router.route("/history").get(verifyJWT,getWatchHistory)
 
