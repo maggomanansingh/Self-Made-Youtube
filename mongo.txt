@@ -51,3 +51,10 @@ $addToSet: Adds distinct elements to an array
 $pop: Removes the first or last element of an array
 $pull: Removes all elements from an array that match the query
 $push: Adds an element to an array
+
+
+
+{
+  "email":"mananmaggo@gmail.com",
+  "password": "manan1509"
+}

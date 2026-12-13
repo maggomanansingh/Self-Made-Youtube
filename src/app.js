@@ -1,6 +1,9 @@
 import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swagger.js';
+
 
 const app = express()
 
@@ -9,10 +12,19 @@ app.use(cors({
     credentials: true
 }))
 
+// using json to receive and send data
 app.use(express.json({limit: "16kb"}))
+// using urlEncoding to receive and send data
 app.use(express.urlencoded({extended: true, limit: "16kb"}))
+// defining the public folder
 app.use(express.static("public"))
+// using cookie parser
 app.use(cookieParser())
+
+// using swaggerUi
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+
 
 
 //routes import

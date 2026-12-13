@@ -11,6 +11,7 @@ BACKEND IS LIVE
 ============================
 PORT:${process.env.PORT}
 server : http://localhost:${process.env.PORT}
+swagger : http://localhost:8000/api-docs/
 ============================`
     )})
 })
