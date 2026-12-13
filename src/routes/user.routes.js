@@ -122,6 +122,8 @@ router.route("/register").post(
  *
  * /login:
  *   post:
+ *     tags:
+ *       - Users
  *     produces:
  *       - application/json
  *     parameters:
