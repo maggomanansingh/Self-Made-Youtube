@@ -62,8 +62,8 @@ const getUserChannelSubscribers = asyncHandler(async (req, res) => {
             }
         }
     ])
-
-    if(!subs){
+    // subs is an array bcoz aggregation returns array not object
+    if(subs.length === 0){
         return res.status(204).json(new ApiResponse(204,subs,"No Subscribers yet"))
     }
     return res.status(200).json(new ApiResponse(200,subs,"Subscribers Fetched Sucessfully"))    
@@ -75,7 +75,7 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
     const subs = await Subscription.aggregate([
         {
             $match: {
-                channel: new mongoose.Types.ObjectId(subscriberId)
+                subscriber: new mongoose.Types.ObjectId(subscriberId)
             }
         },
         {
@@ -93,8 +93,8 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
             }
         }
     ])
-
-    if(!subs){
+    // subs is an array bcoz aggregation returns array not object
+    if(subs.length === 0){
         return res.status(204).json(new ApiResponse(204,subs,"No Subscribers yet"))
     }
     return res.status(200).json(new ApiResponse(200,subs,"Subscribers Fetched Sucessfully"))
