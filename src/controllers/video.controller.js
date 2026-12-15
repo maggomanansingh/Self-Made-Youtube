@@ -100,6 +100,10 @@ const publishAVideo = asyncHandler(async (req, res) => {
     const { title, description} = req.body
     // TODO: get video, upload to cloudinary, create video
     const userId = req.user?._id
+    const isUserExist = await User.findOne(userId)
+    if(!isUserExist){
+        throw new ApiError(404,"User Do not exist")
+    }
     if(
         [title,description].some((field)=> field?.trim() === "")
     ){
