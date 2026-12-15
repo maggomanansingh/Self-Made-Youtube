@@ -149,21 +149,103 @@ const publishAVideo = asyncHandler(async (req, res) => {
 const getVideoById = asyncHandler(async (req, res) => {
     const { videoId } = req.params
     //TODO: get video by id
+    if(!mongoose.isValidObjectId(videoId)){
+        throw new ApiError(404,"Invalid VideoId")
+    }
+    
+    const video = await Video.aggregate([
+        {
+            $match: {
+                _id : new mongoose.Types.ObjectId(videoId),
+                isPublished:true                
+            }
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "owner",
+                foreignField: "_id",
+                as: "ownerDetails",
+                pipeline:[{
+                    $project:{
+                        username:1,
+                        avatar:1
+                    }
+                }]
+            }
+        },
+        {
+            $unwind:"$ownerDetails"
+        }
+    ])
+
+    if(!video){
+        throw new ApiError(404,"Video not exist")
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200,video,"Video fetched sucessfully")
+        )
+
 })
 
 const updateVideo = asyncHandler(async (req, res) => {
     const { videoId } = req.params
     //TODO: update video details like title, description, thumbnail
+    if(!mongoose.isValidObjectId(videoId)){
+        throw new ApiError(404,"Invalid VideoId")
+    }
 
 })
 
 const deleteVideo = asyncHandler(async (req, res) => {
     const { videoId } = req.params
     //TODO: delete video
+    if(!mongoose.isValidObjectId(videoId)){
+        throw new ApiError(404,"Invalid VideoId")
+    }
+    const video = await Video.findOneAndDelete({_id:videoId})
+    
+    if(!video){
+        throw new ApiError(404,"Video doesn't exist")
+    }
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200, video,  "Video Deleted")
+        )
 })
 
 const togglePublishStatus = asyncHandler(async (req, res) => {
     const { videoId } = req.params
+    if(!mongoose.isValidObjectId(videoId)){
+        throw new ApiError(404,"Invalid VideoId")
+    }
+
+    const video = await Video.findOne({_id:videoId})
+    if(!video){
+        throw new ApiError(404,"Video doesn't exist")
+    }
+
+    if(video.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(403,"You are not authorized to toggle publish status of this video")
+    }
+
+    video.isPublished = !video.isPublished
+    await video.save({validationBeforeSave:false})
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            { isPublished: video.isPublished },
+            "Video publish status toggled successfully"
+        )
+    )
+
 })
 
 export {
