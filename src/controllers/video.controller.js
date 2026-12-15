@@ -6,9 +6,94 @@ import {ApiResponse} from "../utils/ApiResponse.js"
 import {asyncHandler} from "../utils/asyncHandler.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 const getAllVideos = asyncHandler(async (req, res) => {
+    // /videos?page=1&limit=10&query=react&sortBy=views&sortType=desc
     const { page = 1, limit = 10, query, sortBy, sortType, userId } = req.query
     
     //TODO: get all videos based on query, sort, pagination
+    // defining an empty array for upcomming .push() according to query
+    const pipeline =[]
+    // to get only published videos
+    pipeline.push({
+        $match:{
+            isPublished: true
+        }
+    }) 
+
+    // if query is present
+    if(query){
+        pipeline.push(
+            {
+                $match:{
+                    
+                    $or: [
+                        {title: { $regex: query, $options: "i" }},
+                        {description: { $regex: query, $options: "i" }}
+                    ]
+                }
+            }
+        )
+    }
+
+    // if userId is present
+    if(userId){
+        if(!mongoose.isValidObjectId(userId)){
+            throw new ApiError(404,"InValid UserId")
+        }
+        pipeline.push(
+            {
+                $match:{
+                    owner:new mongoose.Types.ObjectId(userId)
+                }
+            }
+        )
+    }
+
+    // if sortBy and sortType is given
+    if (sortBy && sortType) {
+        pipeline.push({
+            $sort: {
+                [sortBy]: sortType === "asc" ? 1 : -1
+            }
+        });
+    } else {
+        // Default sorting: sabse naye videos pehle
+        pipeline.push({
+            $sort: {
+                createdAt: -1
+            }
+        });
+    }
+
+    pipeline.push({
+        $lookup: {
+            from: "users",
+            localField: "owner",
+            foreignField: "_id",
+            as: "ownerDetails",
+            pipeline:[{
+                $project:{
+                    username:1,
+                    avatar:1
+                }
+            }]
+        }},
+        // $lookup hamesha ek array return karta hai, isliye $unwind use karke us array ko ek single object mein badal diya gaya hai.
+        {
+            $unwind: "$ownerDetails"
+        }
+    )
+    const videoAggregate = Video.aggregate(pipeline);
+
+    const options = {
+        page: parseInt(page, 10),
+        limit: parseInt(limit, 10)
+    };
+
+    const videos = await Video.aggregatePaginate(videoAggregate, options);
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, videos, "Videos fetched successfully"));
 })
 
 const publishAVideo = asyncHandler(async (req, res) => {
@@ -21,12 +106,6 @@ const publishAVideo = asyncHandler(async (req, res) => {
         throw new ApiError(400, "All fields are required")
     }
 
-    // checking Existing video 
-    const existingVideo = await Video.findOne({
-        $or: [{title}]
-    })
-    if(existingVideo) {throw new ApiError(409 ,"Video with title already exist" )}
-    
     const videoFileLocalPath = req.files?.videoFile[0]?.path
     const thumbnailLocalPath = req.files?.thumbnail[0]?.path
     if(!videoFileLocalPath){ throw new ApiError(400,"local videoFile path is required")}
@@ -46,8 +125,6 @@ const publishAVideo = asyncHandler(async (req, res) => {
     if (!thumbnail) {
         throw new ApiError(400,"thumbnail is required")
     }
-
-    const timeDuration = formatVideoDuration(videoFile.duration)
 
     const video = await Video.create({
         title,
