@@ -179,6 +179,15 @@ const getVideoById = asyncHandler(async (req, res) => {
         }
     ])
 
+    await Video.findByIdAndUpdate(videoId,
+        {
+        $inc: { views: 1 }
+        },
+        {
+            new: true
+        }
+    )
+
     if(!video){
         throw new ApiError(404,"Video not exist")
     }
@@ -215,14 +224,14 @@ const updateVideo = asyncHandler(async (req, res) => {
     const update = {}
 
     if(title !== undefined){
-        if (!title.trim()) {
+        if (typeof title !== "string" || !title.trim()) {
             throw new ApiError(400, "Title cannot be empty");
         }
         update.title = title
     }
 
     if(description !== undefined){
-        if (!description.trim()) {
+        if (typeof description !== "string" || !description.trim()) {
             throw new ApiError(400, "description cannot be empty");
         }
         update.description = description
@@ -247,7 +256,7 @@ const updateVideo = asyncHandler(async (req, res) => {
         {
             $set: update
         },
-        {new: true}
+        {new: true,runValidators: true}
     )
 
     if(!updatedVideo){

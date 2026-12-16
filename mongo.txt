@@ -58,3 +58,8 @@ $push: Adds an element to an array
   "email":"mananmaggo@gmail.com",
   "password": "manan1509"
 }
+
+{
+  "email":"johndoe@example.com",
+  "password":"StrongPass@123"
+}
