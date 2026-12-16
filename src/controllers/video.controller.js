@@ -194,11 +194,13 @@ const getVideoById = asyncHandler(async (req, res) => {
 const updateVideo = asyncHandler(async (req, res) => {
     const { videoId } = req.params
     //TODO: update video details like title, description, thumbnail
+
     if(!mongoose.isValidObjectId(videoId)){
         throw new ApiError(404,"Invalid VideoId")
     }
 
     const video = await Video.findOne({_id:videoId})
+
     if(!video){
         throw new ApiError(404,"Video doesn't exist")
     }
@@ -208,52 +210,55 @@ const updateVideo = asyncHandler(async (req, res) => {
     }
 
     const { title, description} = req.body
-    const thumbnailLocalPath = req.files?.path
+    const thumbnailLocalPath = req.file?.path
 
-    if (title || description) {
-        const video = await Video.findByIdAndUpdate(
-            {_id : videoId},
-            {
-                $set: {
-                    title,
-                    description
-                }
-            },
-            {new: true}
-        )
+    const update = {}
 
-        return res
-        .status(200)
-        .json(
-            new ApiResponse(200, video,  "Video Title and description Updated")
-        )
+    if(title !== undefined){
+        if (!title.trim()) {
+            throw new ApiError(400, "Title cannot be empty");
+        }
+        update.title = title
+    }
+
+    if(description !== undefined){
+        if (!description.trim()) {
+            throw new ApiError(400, "description cannot be empty");
+        }
+        update.description = description
     }
 
     if(thumbnailLocalPath){
         // console.log("Response from localUpload thumbnail",thumbnailLocalPath);
         const newthumbnail = await uploadOnCloudinary(thumbnailLocalPath)
         // console.log("Response from cloudinary for thumbnail: ",thumbnail);        
-        if (!newthumbnail.url) {
+        if (!newthumbnail?.url) {
             throw new ApiError(400,"Thumbnail is required")
         }
-
-        const video = await Video.findByIdAndUpdate(
-            {_id: videoId},
-            {
-                thumbnail: newthumbnail.url
-            },
-            {new: true}
-        )
-
-        return res
-        .status(200)
-        .json(
-            new ApiResponse(200, video,  "Video thumbnail Updated")
-        )
-
+        update.thumbnail = newthumbnail.url
     }
-    
 
+    if (Object.keys(update).length === 0) {
+        throw new ApiError(400, "At least one field is required to update");
+    }
+
+    const updatedVideo = await Video.findByIdAndUpdate(
+        videoId,
+        {
+            $set: update
+        },
+        {new: true}
+    )
+
+    if(!updatedVideo){
+        throw new ApiError(500, "Something went wrong while updating video")
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, updatedVideo,  "Video Updated")
+    )
 })
 
 const deleteVideo = asyncHandler(async (req, res) => {
