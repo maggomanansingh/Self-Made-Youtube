@@ -198,6 +198,62 @@ const updateVideo = asyncHandler(async (req, res) => {
         throw new ApiError(404,"Invalid VideoId")
     }
 
+    const video = await Video.findOne({_id:videoId})
+    if(!video){
+        throw new ApiError(404,"Video doesn't exist")
+    }
+
+    if(video.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(403,"You are not authorized to toggle publish status of this video")
+    }
+
+    const { title, description} = req.body
+    const thumbnailLocalPath = req.files?.path
+
+    if (title || description) {
+        const video = await Video.findByIdAndUpdate(
+            {_id : videoId},
+            {
+                $set: {
+                    title,
+                    description
+                }
+            },
+            {new: true}
+        )
+
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200, video,  "Video Title and description Updated")
+        )
+    }
+
+    if(thumbnailLocalPath){
+        // console.log("Response from localUpload thumbnail",thumbnailLocalPath);
+        const newthumbnail = await uploadOnCloudinary(thumbnailLocalPath)
+        // console.log("Response from cloudinary for thumbnail: ",thumbnail);        
+        if (!newthumbnail.url) {
+            throw new ApiError(400,"Thumbnail is required")
+        }
+
+        const video = await Video.findByIdAndUpdate(
+            {_id: videoId},
+            {
+                thumbnail: newthumbnail.url
+            },
+            {new: true}
+        )
+
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200, video,  "Video thumbnail Updated")
+        )
+
+    }
+    
+
 })
 
 const deleteVideo = asyncHandler(async (req, res) => {
@@ -206,11 +262,16 @@ const deleteVideo = asyncHandler(async (req, res) => {
     if(!mongoose.isValidObjectId(videoId)){
         throw new ApiError(404,"Invalid VideoId")
     }
-    const video = await Video.findOneAndDelete({_id:videoId})
-    
+    const video = await Video.findOne({_id:videoId})
+
     if(!video){
         throw new ApiError(404,"Video doesn't exist")
     }
+    
+    if(video.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(403,"You are not authorized to toggle publish status of this video")
+    }
+    await Video.deleteOne({_id:videoId})
     return res
         .status(200)
         .json(
