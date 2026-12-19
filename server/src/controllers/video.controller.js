@@ -185,7 +185,7 @@ const getVideoById = asyncHandler(async (req, res) => {
         $inc: { views: 1 }
         },
         {
-            new: true
+            returnDocument: "after"
         }
     )
 
@@ -257,7 +257,7 @@ const updateVideo = asyncHandler(async (req, res) => {
         {
             $set: update
         },
-        {new: true,runValidators: true}
+        {returnDocument: "after",runValidators: true}
     )
 
     if(!updatedVideo){

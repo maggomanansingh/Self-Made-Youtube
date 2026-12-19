@@ -23,7 +23,7 @@ const likeSchema = new mongoose.Schema({
 })
 
 // Ensure exactly one target is provided
-likeSchema.pre("validate", function(next) {
+likeSchema.pre("validate", function() {
     const targets = [this.video, this.comment, this.tweet];
 
     const targetCount = targets.filter(
@@ -36,7 +36,7 @@ likeSchema.pre("validate", function(next) {
         );
     }
 
-    next();
+    
 });
 
 // Prevent duplicate video likes

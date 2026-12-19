@@ -162,9 +162,7 @@ const getLikedVideos = asyncHandler(async (req, res) => {
             }
         ]
     )
-    if(videos.length === 0){
-        throw new ApiError(400,"No videos are liked")
-    }
+    
     res.status(200).json(new ApiResponse(200,videos,"videos fetched sucessfully"))
 })
 

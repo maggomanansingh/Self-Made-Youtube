@@ -170,7 +170,7 @@ const logoutUser = asyncHandler( async (req,res)=>{
         }
     },
     {
-        new: true
+        returnDocument: "after"
     })
 
     const options = {
@@ -276,7 +276,7 @@ const updateAccountDetails= asyncHandler(async (req,res)=>{ //Only for text fiel
                     email: email
                 }
             },
-            {new: true}
+            {returnDocument: "after"}
         ).select("-password -refreshToken")
 
         return res
@@ -313,7 +313,7 @@ const updateUserAvatar = asyncHandler(async (req,res)=>{
                     avatar : avatar.url
                 }
             },
-            {new: true}
+            {returnDocument: "after"}
         ).select("-password -refreshToken")
 
         return res
@@ -346,7 +346,7 @@ const updateUserCoverImage = asyncHandler(async (req,res)=>{
                     coverImage : coverImage.url
                 }
             },
-            {new: true}
+            {returnDocument: "after"}
         ).select("-password -refreshToken")
 
         return res
@@ -426,7 +426,7 @@ const getUserChannelProfile = asyncHandler(async (req,res)=>{
             }
         ])
         
-        if (!channel?.trim()) { throw new ApiError(404,"channel does not exist") }
+        if (!channel.length) { throw new ApiError(404,"channel does not exist") }
         console.log(channel);
         
         return res
@@ -443,7 +443,7 @@ const getUserChannelProfile = asyncHandler(async (req,res)=>{
 // get user watch history
 const getWatchHistory = asyncHandler(async (req,res)=>{
     try {
-        const user  = await user.aggregate([
+        const user  = await User.aggregate([
             {
                 $match:{
                     _id: new mongoose.Types.ObjectId(req.user._id)
@@ -488,7 +488,13 @@ const getWatchHistory = asyncHandler(async (req,res)=>{
             }
         ])
 
-        return res.status(200).json( new ApiResponse(200,user[0].watchHistory,"watchHistory fetched sucessfully"))
+        return res
+        .status(200)
+        .json( 
+            new ApiResponse(200,
+                user[0]?.watchHistory || [],
+                "watchHistory fetched sucessfully")
+        )
     } catch (error) {
         throw new ApiError(500,"Unable to fetch data")
     }
