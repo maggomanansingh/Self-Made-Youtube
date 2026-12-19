@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, NavLink } from "react-router-dom";
-import { Home, Compass, Clock3, Heart, Radio, LayoutDashboard, ListVideo, Upload, Search, Sun, Moon, Menu, X, LogIn, UserRound, LogOut, Sparkles, Play, Film, Settings2 } from "lucide-react";
+import { Home, Compass, Clock3, Heart, Radio, LayoutDashboard, ListVideo, Upload, Search, Sun, Moon, Menu, X, LogIn, UserRound, LogOut, Sparkles, Play, Film, Settings2, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { useAuth, useTheme } from "./context";
 import toast from "react-hot-toast";
@@ -10,7 +10,7 @@ export function Logo({ compact = false }) {
 }
 const navItems = [
   [Home,"Discover","/"], [Compass,"Explore","/explore"], [Radio,"Subscriptions","/subscriptions"],
-  [Clock3,"History","/history"], [Heart,"Liked videos","/liked-videos"], [ListVideo,"Playlists","/playlists"],
+  [Clock3,"History","/history"], [Heart,"Liked videos","/liked-videos"], [MessageSquare,"Creator posts","/tweets"], [ListVideo,"Playlists","/playlists"],
   [LayoutDashboard,"Creator studio","/dashboard"]
 ];
 export function Sidebar({ open, onClose }) {
