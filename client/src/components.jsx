@@ -48,7 +48,7 @@ export function PageIntro({ eyebrow, title, description, action }) {
 }
 export function VideoCard({ video, index=0 }) {
   const id=video?._id || video?.id;
-  const owner=video?.owner || video?.ownerDetails || {};
+  const owner=video?.ownerDetails || (video?.owner && typeof video.owner === "object" ? video.owner : {});
   const thumb=video?.thumbnail || video?.thumbnailUrl || "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=900";
   return <motion.article className="video-card" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:Math.min(index*.045,.3),duration:.4}} whileHover={{y:-5}}>
     <Link to={id? `/watch/${id}` : "#"} className="thumb-wrap"><img src={thumb} alt={video?.title || "Video thumbnail"} loading="lazy"/><span className="play-overlay"><Play fill="currentColor" size={22}/></span>{video?.duration&&<span className="duration">{video.duration}</span>}</Link>
