@@ -1,4 +1,4 @@
-import mongoose, {isValidObjectId} from "mongoose"
+import {mongoose} from "mongoose"
 import {Like} from "../models/like.model.js"
 import {ApiError} from "../utils/ApiError.js"
 import {ApiResponse} from "../utils/ApiResponse.js"
@@ -162,10 +162,10 @@ const getLikedVideos = asyncHandler(async (req, res) => {
             }
         ]
     )
-    if(!videos){
+    if(videos.length === 0){
         throw new ApiError(400,"No videos are liked")
     }
-    res.status(200).json(200,videos,"videos fetched sucessfully")
+    res.status(200).json(new ApiResponse(200,videos,"videos fetched sucessfully"))
 })
 
 export {
