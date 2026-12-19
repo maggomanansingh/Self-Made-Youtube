@@ -85,7 +85,7 @@ const getAllVideos = asyncHandler(async (req, res) => {
     const videoAggregate = Video.aggregate(pipeline);
 
     const options = {
-        page: parseInt(page, 10),
+        page: parseInt(page, 10), // parseInt(param1 , param2) : param1 => to be convt. into INT , param2 => base of number (10: decimal) {2 to 36} range for param2
         limit: parseInt(limit, 10)
     };
 
