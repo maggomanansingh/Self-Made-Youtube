@@ -180,6 +180,10 @@ const getVideoById = asyncHandler(async (req, res) => {
         }
     ])
 
+    if(video.length === 0){
+        throw new ApiError(404,"Video not exist")
+    }
+
     await Video.findByIdAndUpdate(videoId,
         {
         $inc: { views: 1 }
@@ -187,11 +191,7 @@ const getVideoById = asyncHandler(async (req, res) => {
         {
             returnDocument: "after"
         }
-    )
-
-    if(!video){
-        throw new ApiError(404,"Video not exist")
-    }
+    )    
 
     return res
         .status(200)

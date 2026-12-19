@@ -62,6 +62,9 @@ const getUserChannelSubscribers = asyncHandler(async (req, res) => {
                 }],
                 as: "user"
             }
+        },
+        {
+            $unwind:"$user"
         }
     ])
     // subs is an array bcoz aggregation returns array not object

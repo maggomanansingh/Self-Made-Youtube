@@ -23,7 +23,7 @@ const likeSchema = new mongoose.Schema({
 })
 
 // Ensure exactly one target is provided
-likeSchema.pre("validate", function() {
+likeSchema.pre("validate", function () {
     const targets = [this.video, this.comment, this.tweet];
 
     const targetCount = targets.filter(
@@ -31,12 +31,10 @@ likeSchema.pre("validate", function() {
     ).length;
 
     if (targetCount !== 1) {
-        return next(
-            new Error("A like must belong to exactly one video, comment, or tweet")
+        throw new Error(
+            "A like must belong to exactly one video, comment, or tweet"
         );
     }
-
-    
 });
 
 // Prevent duplicate video likes
