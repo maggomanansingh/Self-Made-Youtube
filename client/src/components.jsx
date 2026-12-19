@@ -50,9 +50,10 @@ export function VideoCard({ video, index=0 }) {
   const id=video?._id || video?.id;
   const owner=video?.ownerDetails || (video?.owner && typeof video.owner === "object" ? video.owner : {});
   const thumb=video?.thumbnail || video?.thumbnailUrl || "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=900";
+  const stats=[video?.views != null ? `${Number(video.views).toLocaleString()} views` : null,video?.createdAt ? new Date(video.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ") || "Creator video";
   return <motion.article className="video-card" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:Math.min(index*.045,.3),duration:.4}} whileHover={{y:-5}}>
     <Link to={id? `/watch/${id}` : "#"} className="thumb-wrap"><img src={thumb} alt={video?.title || "Video thumbnail"} loading="lazy"/><span className="play-overlay"><Play fill="currentColor" size={22}/></span>{video?.duration&&<span className="duration">{video.duration}</span>}</Link>
-    <div className="video-meta"><img className="creator-avatar" src={owner?.avatar || "https://i.pravatar.cc/80?img=32"} alt=""/><div className="video-copy"><Link to={id?`/watch/${id}`:"#"} className="video-title">{video?.title || "Untitled video"}</Link><span>{owner?.fullname || owner?.username || "VYORA creator"}</span><span>{Number(video?.views||0).toLocaleString()} views · {video?.createdAt?new Date(video.createdAt).toLocaleDateString():"Recently"}</span></div><button className="more-btn" title="More options">···</button></div>
+    <div className="video-meta"><img className="creator-avatar" src={owner?.avatar || "https://i.pravatar.cc/80?img=32"} alt=""/><div className="video-copy"><Link to={id?`/watch/${id}`:"#"} className="video-title">{video?.title || "Untitled video"}</Link><span>{owner?.fullname || owner?.username || "VYORA creator"}</span><span>{stats}</span></div><button className="more-btn" title="More options">···</button></div>
   </motion.article>;
 }
 export function VideoGrid({ videos=[], loading=false }) {
