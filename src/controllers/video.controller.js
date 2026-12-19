@@ -215,7 +215,7 @@ const updateVideo = asyncHandler(async (req, res) => {
     }
 
     if(video.owner.toString() !== req.user?._id.toString()){
-        throw new ApiError(403,"You are not authorized to toggle publish status of this video")
+        throw new ApiError(403,"You are not authorized to update this video")
     }
 
     const { title, description} = req.body
@@ -283,7 +283,7 @@ const deleteVideo = asyncHandler(async (req, res) => {
     }
     
     if(video.owner.toString() !== req.user?._id.toString()){
-        throw new ApiError(403,"You are not authorized to toggle publish status of this video")
+        throw new ApiError(403,"You are not authorized to delete this video")
     }
     await Video.deleteOne({_id:videoId})
     return res

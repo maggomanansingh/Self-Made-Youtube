@@ -9,9 +9,9 @@ const getVideoComments = asyncHandler(async (req, res) => {
     const {videoId} = req.params
     const {page = 1, limit = 10} = req.query
 
-    const commentsAggregate = await Comment.aggregate([
+    const commentsAggregate = Comment.aggregate([
         {
-            $match:{video: videoId}
+            $match:{video: new mongoose.Types.ObjectId(videoId)}
         },
         {
             $lookup: {
@@ -53,7 +53,11 @@ const addComment = asyncHandler(async (req, res) => {
     const userId = req.user?._id
     const {content} = req.body
 
-    if(!content){
+    if(!mongoose.isValidObjectId(videoId)){
+        throw new ApiError(404,"Invalid VideoId")
+    }
+
+    if(typeof content !== "string" || !content?.trim()){
         throw new ApiError(400,"Content is required")
     }
 
@@ -71,10 +75,62 @@ const addComment = asyncHandler(async (req, res) => {
 
 const updateComment = asyncHandler(async (req, res) => {
     // TODO: update a comment
+    const {commentId} = req.params
+    const { content } = req.body
+
+    if(typeof content !== "string" || !content?.trim()){
+        throw new ApiError(404,"Contet must be string and must not be empty")
+    }
+
+    if(!mongoose.isValidObjectId(commentId)){
+        throw new ApiError(404,"Invalid Commentid")
+    }
+
+    const comment = await Comment.findById(commentId)
+
+    if(comment.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(404,"You are not authorized to update comment")
+    }
+
+    await Comment.updateOne(
+        {_id:commentId},
+        {
+            content
+        },
+        {new : true}
+    )
+
+    if(!comment){
+        throw new ApiError(500,"Something wwnt wrong while updating comment")
+    }
+
+    res.status(200).json(
+        new ApiResponse(200,comment,"Comment upadetd sucesfully")
+    )
 })
 
 const deleteComment = asyncHandler(async (req, res) => {
     // TODO: delete a comment
+    const userId = req.user?._id
+    const {commentId} = req.params
+
+    if(!mongoose.isValidObjectId(commentId)){
+        throw new ApiError(404,"Invalid Commentid")
+    }
+
+    const comment = await Comment.findById(commentId)
+
+    if(!comment){
+        throw new ApiError(500,"No comment exist")
+    }
+
+    if(comment.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(404,"You are not authorized to delete comment")
+    }
+    await Comment.deleteOne({_id:commentId})
+    res.status(200).json(
+        new ApiResponse(200,comment,"Comment upadetd sucesfully")
+    )
 })
 
 export {
