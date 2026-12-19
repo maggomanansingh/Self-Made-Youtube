@@ -14,6 +14,10 @@ const toggleSubscription = asyncHandler(async (req, res) => {
         channel:channelId
     })
 
+    if(isSubscribed.subscriber.toString() !== req.user?._id.toString()){
+        throw new ApiError(404,"You are not authorized to toogle Subscription")
+    }
+
     if(!isSubscribed){
         const isSubscribed = await Subscription.create({
             subscriber:userId,

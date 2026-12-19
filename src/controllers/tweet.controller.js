@@ -59,7 +59,13 @@ const updateTweet = asyncHandler(async (req, res) => {
         throw new ApiError(400, "One of the fields are required")
     }
 
-    const tweet = await Tweet.findByIdAndUpdate(
+    const tweet = await Tweet.findById(tweetId)
+
+    if(tweet.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(404,"You are not authorized to update tweet")
+    }
+
+    await Tweet.findByIdAndUpdate(
         {_id : tweetId},
         {
             $set: {
