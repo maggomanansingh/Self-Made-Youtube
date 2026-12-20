@@ -6,39 +6,182 @@ import {asyncHandler} from "../utils/asyncHandler.js"
 
 const createPlaylist = asyncHandler(async (req, res) => {
     const {name, description} = req.body
-
     //TODO: create playlist
+    const userId = req.user?._id
+
+    if(
+        [name,description].some((field)=> field?.trim() === "")
+    ){
+        throw new ApiError(400, "All fields are required")
+    }
+
+    const playlist = await Playlist.create(
+        {
+            owner: userId,
+            name,
+            description
+        }
+    )
+
+    if(!playlist){
+        throw new ApiError(500,"something went wrong")
+    }
+
+    res.status(200).json(new ApiResponse(200,playlist,"playlist created sucessfully"))
 })
 
 const getUserPlaylists = asyncHandler(async (req, res) => {
     const {userId} = req.params
+    if(!isValidObjectId(userId)){
+        throw new ApiError(400,"Invalid User Id")
+    }
     //TODO: get user playlists
+    const playlists = await Playlist.find({
+        owner : userId
+    })
+
+    if(!playlists){
+        throw new ApiResponse(400,{},"No playlist created yet")
+    }
+
+    res.status(200).json(new ApiResponse(200,playlists,"playlist created sucessfully"))
+
 })
 
 const getPlaylistById = asyncHandler(async (req, res) => {
     const {playlistId} = req.params
+    if(!isValidObjectId(playlistId)){
+        throw new ApiError(400,"Invalid playlist Id")
+    }
     //TODO: get playlist by id
+    const playlist = await Playlist.findById({
+        playlistId
+    })
+
+    if(!playlist){
+        throw new ApiResponse(400,{},"No playlist created yet")
+    }
+
+    if(playlist.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(400,"You are not authorized")
+    }
+
+    res.status(200).json(new ApiResponse(200,playlist,"playlist created sucessfully"))
 })
 
 const addVideoToPlaylist = asyncHandler(async (req, res) => {
     const {playlistId, videoId} = req.params
+    if(!isValidObjectId(playlistId)){
+        throw new ApiError(400,"Invalid playlist Id")
+    }
+    if(!isValidObjectId(videoId)){
+        throw new ApiError(400,"Invalid video Id")
+    }
+
+    const playlist = await Playlist.findById(playlistId);
+
+    if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+    }
+
+    // Check if videoId already exists in the array
+    if (playlist.videos.includes(videoId)) {
+    throw new ApiError(400, "Video already exists in this playlist");
+    }
+
+    // Add and save
+    playlist.videos.push(videoId);
+    await playlist.save();
+
+    res.status(200).json(new ApiResponse(200,playlist,"video added in playlist"))
+
 })
 
 const removeVideoFromPlaylist = asyncHandler(async (req, res) => {
     const {playlistId, videoId} = req.params
     // TODO: remove video from playlist
+    if(!isValidObjectId(playlistId)){
+        throw new ApiError(400,"Invalid playlist Id")
+    }
+    if(!isValidObjectId(videoId)){
+        throw new ApiError(400,"Invalid video Id")
+    }
+
+    const playlist = await Playlist.findById(playlistId);
+
+    if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+    }
+
+    // Add and save
+    playlist.videos.pull(videoId);
+    await playlist.save();
+
+    res.status(200).json(new ApiResponse(200,playlist,"video removed from playlist sucessfully"))
 
 })
 
 const deletePlaylist = asyncHandler(async (req, res) => {
     const {playlistId} = req.params
     // TODO: delete playlist
+    if(!isValidObjectId(playlistId)){
+        throw new ApiError(400,"Invalid playlist Id")
+    }
+
+    const playlist = await Playlist.findById(playlistId)
+
+    if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+    }
+
+    if(playlist.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(400,"You are not authorized")
+    }
+
+    await Playlist.deleteOne({
+        _id:playlistId
+    })
+
+    res.status(200).json(new ApiResponse(200,playlist,"playlist deleted sucessfully"))
 })
 
 const updatePlaylist = asyncHandler(async (req, res) => {
     const {playlistId} = req.params
+    if(!isValidObjectId(playlistId)){
+        throw new ApiError(400,"Invalid playlist Id")
+    }
     const {name, description} = req.body
     //TODO: update playlist
+    if(!name && !description){
+        throw new ApiError(400, "One of the fields are required")
+    }
+
+    const playlist = await Playlist.findById(playlistId)
+
+    if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+    }
+
+    if(playlist.owner.toString() !== req.user?._id.toString()){
+        throw new ApiError(400,"You are not authorized")
+    }
+
+    const updatedPlaylist = await Playlist.findByIdAndUpdate(
+            {_id : playlisId},
+            {
+                $set: {
+                    name,
+                    description
+                }
+            },
+            {returnDocument: "after"}
+        )
+    
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200, updatedPlaylist,  "Playlist Updated")
+        )
 })
 
 export {

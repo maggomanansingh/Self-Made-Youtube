@@ -65,7 +65,7 @@ const updateTweet = asyncHandler(async (req, res) => {
         throw new ApiError(404,"You are not authorized to update tweet")
     }
 
-    await Tweet.findByIdAndUpdate(
+    const updatedTweet = await Tweet.findByIdAndUpdate(
         {_id : tweetId},
         {
             $set: {
@@ -79,7 +79,7 @@ const updateTweet = asyncHandler(async (req, res) => {
     return res
     .status(200)
     .json(
-        new ApiResponse(200, tweet,  "Tweet Updated")
+        new ApiResponse(200, updatedTweet,  "Tweet Updated")
     )
 
 })
