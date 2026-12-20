@@ -55,11 +55,11 @@ const getPlaylistById = asyncHandler(async (req, res) => {
     const playlist = await Playlist.findById(playlistId)
 
     if(!playlist){
-        throw new ApiResponse(400,{},"No playlist created yet")
+        throw new ApiError(404, "Playlist not found")
     }
 
     if(playlist.owner.toString() !== req.user?._id.toString()){
-        throw new ApiError(400,"You are not authorized")
+        throw new ApiError(403,"You are not authorized")
     }
 
     res.status(200).json(new ApiResponse(200,playlist,"playlist created sucessfully"))
@@ -143,7 +143,7 @@ const deletePlaylist = asyncHandler(async (req, res) => {
     }
 
     if(playlist.owner.toString() !== req.user?._id.toString()){
-        throw new ApiError(400,"You are not authorized")
+        throw new ApiError(403,"You are not authorized")
     }
 
     await Playlist.deleteOne({
@@ -161,7 +161,7 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     const {name, description} = req.body
     //TODO: update playlist
     if(
-        (typeof name !== "string" || !name.trim()) && (typeof description !== "string" ||!description.trim())
+        (typeof name !== "string" || !name.trim() === "") && (typeof description !== "string" ||!description.trim()==="")
     ){
         throw new ApiError(400, "One of the fields are required")
     }
@@ -173,7 +173,7 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     }
 
     if(playlist.owner.toString() !== req.user?._id.toString()){
-        throw new ApiError(400,"You are not authorized")
+        throw new ApiError(403,"You are not authorized")
     }
 
     const updatedPlaylist = await Playlist.findByIdAndUpdate(
