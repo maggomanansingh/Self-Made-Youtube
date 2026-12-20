@@ -39,6 +39,9 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
         throw new ApiError(400,"Invalid User Id")
     }
     //TODO: get user playlists
+    if(userId.toString() !== req.user?._id.toString()){
+        throw new ApiError(403,"You are not authorized")
+    }
     const playlists = await Playlist.find({
         owner : userId
     })
@@ -160,10 +163,26 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     }
     const {name, description} = req.body
     //TODO: update playlist
-    if(
-        (typeof name !== "string" || !name.trim() === "") && (typeof description !== "string" ||!description.trim()==="")
-    ){
-        throw new ApiError(400, "One of the fields are required")
+    const updateFields = {};
+
+    if (name !== undefined) {
+        if (typeof name !== "string" || !name.trim()) {
+            throw new ApiError(400, "Invalid playlist name");
+        }
+
+        updateFields.name = name.trim();
+    }
+
+    if (description !== undefined) {
+        if (typeof description !== "string" || !description.trim()) {
+            throw new ApiError(400, "Invalid playlist description");
+        }
+
+        updateFields.description = description.trim();
+    }
+
+    if (Object.keys(updateFields).length === 0) {
+        throw new ApiError(400, "At least one field is required");
     }
 
     const playlist = await Playlist.findById(playlistId)
@@ -178,13 +197,11 @@ const updatePlaylist = asyncHandler(async (req, res) => {
 
     const updatedPlaylist = await Playlist.findByIdAndUpdate(
             playlistId,
+            updateFields,
             {
-                $set: {
-                    name,
-                    description
-                }
-            },
-            {returnDocument: "after"}
+                returnDocument: "after",
+                runValidators: true
+            }
         )
     
         return res
