@@ -10,7 +10,10 @@ const createPlaylist = asyncHandler(async (req, res) => {
     const userId = req.user?._id
 
     if(
-        [name,description].some((field)=> field?.trim() === "")
+        typeof name !== "string" ||
+        typeof description !== "string" ||
+        !name.trim() ||
+        !description.trim()
     ){
         throw new ApiError(400, "All fields are required")
     }
@@ -40,12 +43,7 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
         owner : userId
     })
 
-    if(!playlists){
-        throw new ApiResponse(400,{},"No playlist created yet")
-    }
-
     res.status(200).json(new ApiResponse(200,playlists,"playlist created sucessfully"))
-
 })
 
 const getPlaylistById = asyncHandler(async (req, res) => {
@@ -54,9 +52,7 @@ const getPlaylistById = asyncHandler(async (req, res) => {
         throw new ApiError(400,"Invalid playlist Id")
     }
     //TODO: get playlist by id
-    const playlist = await Playlist.findById({
-        playlistId
-    })
+    const playlist = await Playlist.findById(playlistId)
 
     if(!playlist){
         throw new ApiResponse(400,{},"No playlist created yet")
@@ -84,8 +80,16 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Playlist not found");
     }
 
+    if (playlist.owner.toString() !== req.user._id.toString()) {
+        throw new ApiError(403, "You are not authorized")
+    }
+
     // Check if videoId already exists in the array
-    if (playlist.videos.includes(videoId)) {
+    if (
+        playlist.videos.some(
+            id => id.equals(videoId)
+        )
+    ) {
     throw new ApiError(400, "Video already exists in this playlist");
     }
 
@@ -111,6 +115,10 @@ const removeVideoFromPlaylist = asyncHandler(async (req, res) => {
 
     if (!playlist) {
     throw new ApiError(404, "Playlist not found");
+    }
+
+    if (playlist.owner.toString() !== req.user._id.toString()) {
+        throw new ApiError(403, "You are not authorized")
     }
 
     // Add and save
@@ -152,7 +160,9 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     }
     const {name, description} = req.body
     //TODO: update playlist
-    if(!name && !description){
+    if(
+        (typeof name !== "string" || !name.trim()) && (typeof description !== "string" ||!description.trim())
+    ){
         throw new ApiError(400, "One of the fields are required")
     }
 
@@ -167,7 +177,7 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     }
 
     const updatedPlaylist = await Playlist.findByIdAndUpdate(
-            {_id : playlisId},
+            playlistId,
             {
                 $set: {
                     name,
