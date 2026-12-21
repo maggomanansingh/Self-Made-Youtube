@@ -10,8 +10,8 @@ export function Logo({ compact = false }) {
   return <Link to="/" className="brand" aria-label="OJAS home"><img src="/ojas-mark.svg" alt="OJAS emblem" /><span>OJAS</span>{!compact && <small className="brand-devanagari">ओजस्</small>}</Link>;
 }
 const navItems = [
-  [Home,"Discover","/"], [Compass,"Explore","/explore"], [Radio,"Subscriptions","/subscriptions"],
-  [Clock3,"History","/history"], [Heart,"Liked videos","/liked-videos"], [MessageSquare,"Creator posts","/tweets"], [ListVideo,"Playlists","/playlists"],
+  [Home,"Discover","/"], [Compass,"Explore","/explore"], // [Radio,"Subscriptions","/subscriptions"],
+  [Clock3,"History","/history"], [Heart,"Liked videos","/liked-videos"], [MessageSquare,"Creator posts","/tweets"], //[ListVideo,"Playlists","/playlists"],
   [LayoutDashboard,"Creator studio","/dashboard"]
 ];
 export function Sidebar({ open, onClose }) {
