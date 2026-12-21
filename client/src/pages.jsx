@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Play, Heart, Eye, Users, UploadCloud, MessageCircle, Send, Bookmark, Sparkles, TrendingUp, LockKeyhole, CheckCircle2, ImagePlus, Video, ArrowLeft, Plus, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, Play, Heart, Eye, Users, UploadCloud, MessageCircle, Send, Bookmark, Sparkles, TrendingUp, LockKeyhole, CheckCircle2, ImagePlus, Video, ArrowLeft, Plus, LoaderCircle, Trash2, Pencil, EyeOff, BarChart3, ListPlus } from "lucide-react";
 import toast from "react-hot-toast";
 import api,{payload,messageOf} from "./api";
 import {useAuth} from "./context";
@@ -64,5 +64,113 @@ function CollectionPage({title,endpoint,eyebrow,description}) {
 export function ChannelPage(){const {username}=useParams(),[profile,setProfile]=useState(null),[videos,setVideos]=useState([]),[subscribed,setSubscribed]=useState(false);useEffect(()=>{let active=true;setProfile(null);setVideos([]);setSubscribed(false);api.get(`/users/c/${username}`).then(async r=>{const d=payload(r);const p=Array.isArray(d)?d[0]:d?.user||d;if(!active)return;setProfile(p);setSubscribed(Boolean(p?.isSubscribed));if(!p?._id)return;const videosResponse=await api.get("/videos",{params:{userId:p._id,limit:30}});if(active)setVideos(unwrapList(videosResponse))}).catch(e=>{if(active)toast.error(messageOf(e))});return()=>{active=false}},[username]);const subscribe=async()=>{if(!profile?._id)return;try{await api.post(`/subscriptions/c/${profile._id}`);setSubscribed(v=>!v);toast.success(subscribed?"Unsubscribed":"Subscribed")}catch(e){toast.error(messageOf(e))}};return <><div className="channel-cover" style={{backgroundImage:`linear-gradient(90deg,rgba(13,13,29,.82),rgba(13,13,29,.1)),url(${profile?.coverImage||"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1600"})`}}/><div className="channel-header"><img src={profile?.avatar||"https://i.pravatar.cc/160?img=12"}/><div><span className="eyebrow">CREATOR CHANNEL</span><h1>{profile?.fullname||username}</h1><p>@{profile?.username||username} · {Number(profile?.subscribersCount||0).toLocaleString()} subscribers</p></div><button className="primary-btn subscribe-btn" onClick={subscribe}>{subscribed?"Subscribed":"Subscribe"}</button></div><PageIntro eyebrow="THE CREATOR'S CORNER" title="Latest uploads" description="Explore the videos shared on this channel."/><VideoGrid videos={videos}/></>}
 export function TweetsPage(){const {user}=useAuth(),[tweets,setTweets]=useState([]),[content,setContent]=useState(""),[title,setTitle]=useState(""),[busy,setBusy]=useState(false);const load=()=>user?. _id&&api.get(`/tweets/user/${user._id}`).then(r=>setTweets(unwrapList(r))).catch(()=>{});useEffect(()=>{load()},[user]);const submit=async e=>{e.preventDefault();setBusy(true);try{await api.post("/tweets",{title,content});setTitle("");setContent("");load();toast.success("Post shared")}catch(e){toast.error(messageOf(e))}finally{setBusy(false)}};return <div className="narrow-page"><PageIntro eyebrow="QUICK THOUGHTS" title="The creator feed." description="Little ideas, updates, and moments from your corner of VYORA."/><GlassPanel><form className="stack-form" onSubmit={submit}><Field label="Post title" value={title} onChange={e=>setTitle(e.target.value)} placeholder="A thought worth sharing" required/><textarea rows="3" value={content} onChange={e=>setContent(e.target.value)} placeholder="What's on your mind?" required/><button className="primary-btn" disabled={busy}>Share post <Send size={16}/></button></form></GlassPanel><div className="tweet-list">{tweets.map((t,i)=><GlassPanel key={t._id||i}><span className="eyebrow">FROM YOUR COMMUNITY</span><h3>{t.title}</h3><p>{t.content}</p><small>{t.createdAt?new Date(t.createdAt).toLocaleString():"Recently"}</small></GlassPanel>)}</div></div>}
 export function SubscriptionsPage(){const {user}=useAuth(),[channels,setChannels]=useState([]);useEffect(()=>{if(user?._id)api.get(`/subscriptions/u/${user._id}`).then(r=>setChannels(unwrapList(r))).catch(e=>toast.error(messageOf(e)))},[user]);return <div className="content-section"><PageIntro eyebrow="YOUR CREATOR CIRCLE" title="Subscriptions" description="The channels you chose to keep close."/><div className="creator-grid">{channels.map((c,i)=>{const u=c.user?.[0]||c.channel||c.channelDetails||c;return <GlassPanel key={u._id||i} className="creator-card"><img src={u.avatar||"https://i.pravatar.cc/100?img=32"}/><div><b>{u.fullname||u.username||"Creator"}</b><small>@{u.username||"creator"}</small></div><Link to={`/channel/${u.username}`} className="soft-btn">Visit channel</Link></GlassPanel>})}</div>{!channels.length&&<div className="empty-state"><Users size={28}/><h3>Your circle is waiting</h3><p>Subscribe to creators to see them here.</p></div>}</div>}
+export function PlaylistsPage(){
+ const {user}=useAuth();
+ const [playlists,setPlaylists]=useState([]),[loading,setLoading]=useState(true);
+ const [creating,setCreating]=useState(false),[busy,setBusy]=useState(false);
+ const [form,setForm]=useState({name:"",description:""});
+ const load=async()=>{
+  if(!user?._id)return;
+  setLoading(true);
+  try{const response=await api.get(`/playlist/user/${user._id}`);setPlaylists(unwrapList(response));}
+  catch(error){toast.error(messageOf(error));}
+  finally{setLoading(false);}
+ };
+ useEffect(()=>{load();},[user?._id]);
+ const create=async event=>{
+  event.preventDefault();setBusy(true);
+  try{await api.post("/playlist/",{name:form.name.trim(),description:form.description.trim()});setForm({name:"",description:""});setCreating(false);toast.success("Playlist created");await load();}
+  catch(error){toast.error(messageOf(error));}
+  finally{setBusy(false);}
+ };
+ const remove=async playlistId=>{
+  if(!window.confirm("Delete this playlist? This cannot be undone."))return;
+  try{await api.delete(`/playlist/${playlistId}`);setPlaylists(current=>current.filter(item=>item._id!==playlistId));toast.success("Playlist deleted");}
+  catch(error){toast.error(messageOf(error));}
+ };
+ return <section className="content-section">
+  <PageIntro eyebrow="YOUR PERSONAL COLLECTIONS" title="Your playlists" description="Collect videos into lists you can return to anytime." action={<button className="primary-btn" onClick={()=>setCreating(value=>!value)}><Plus size={16}/>{creating?"Close":"Create playlist"}</button>}/>
+  {creating&&<GlassPanel className="playlist-create-panel"><form className="stack-form" onSubmit={create}><Field label="Playlist name" value={form.name} onChange={event=>setForm({...form,name:event.target.value})} placeholder="e.g. Learn something new" required/><label className="field"><span>Description</span><textarea rows="3" value={form.description} onChange={event=>setForm({...form,description:event.target.value})} placeholder="What is this playlist about?" required/></label><button className="primary-btn" disabled={busy}>{busy?"Creating…":"Create playlist"} <Plus size={16}/></button></form></GlassPanel>}
+  {loading?<div className="loading-page"><LoaderCircle className="spin"/> Loading playlists…</div>:!playlists.length?<div className="empty-state"><div className="empty-icon"><Bookmark size={25}/></div><h3>No playlists yet</h3><p>Create your first playlist to keep your favorite videos organized.</p></div>:<div className="playlist-grid">{playlists.map(playlist=><GlassPanel key={playlist._id} className="playlist-card"><div className="playlist-card-icon"><ListPlus size={22}/></div><div className="playlist-card-copy"><h3>{playlist.name}</h3><p>{playlist.description}</p><small>{playlist.videos?.length||0} videos</small></div><div className="playlist-card-actions"><Link className="soft-btn" to={`/playlists/${playlist._id}`}>Open playlist <ArrowUpRight size={15}/></Link><button className="icon-btn danger-icon" title="Delete playlist" onClick={()=>remove(playlist._id)}><Trash2 size={16}/></button></div></GlassPanel>)}</div>}
+ </section>;
+}
+export function PlaylistDetailPage(){
+ const {playlistId}=useParams(),[playlist,setPlaylist]=useState(null),[videos,setVideos]=useState([]),[channelVideos,setChannelVideos]=useState([]),[selectedVideo,setSelectedVideo]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[editing,setEditing]=useState(false),[form,setForm]=useState({name:"",description:""});
+ const load=async()=>{
+  setLoading(true);
+  try{
+   const [playlistResponse,channelResponse]=await Promise.all([api.get(`/playlist/${playlistId}`),api.get("/dashboard/videos")]);
+   const data=payload(playlistResponse);
+   const current=Array.isArray(data)?data[0]:data?.playlist||data;
+   setPlaylist(current);setForm({name:current?.name||"",description:current?.description||""});
+   setChannelVideos(unwrapList(channelResponse));
+   const ids=current?.videos||[];
+   const details=await Promise.all(ids.map(async id=>{
+    const videoId=typeof id==="string"?id:id?._id;
+    if(!videoId)return null;
+    try{const response=await api.get(`/videos/${videoId}`);const result=payload(response);return Array.isArray(result)?result[0]||null:result?.video||result||null;}
+    catch{return null;}
+   }));
+   setVideos(details.filter(Boolean));
+  }catch(error){toast.error(messageOf(error));}
+  finally{setLoading(false);}
+ };
+ useEffect(()=>{load();},[playlistId]);
+ const update=async event=>{event.preventDefault();setBusy(true);try{const response=await api.patch(`/playlist/${playlistId}`,{name:form.name.trim(),description:form.description.trim()});const data=payload(response);setPlaylist(data?.playlist||data);setEditing(false);toast.success("Playlist updated");}catch(error){toast.error(messageOf(error));}finally{setBusy(false);}};
+ const addVideo=async()=>{
+  if(!selectedVideo)return;
+  setBusy(true);
+  try{await api.patch(`/playlist/add/${selectedVideo}/${playlistId}`);setSelectedVideo("");toast.success("Video added to playlist");await load();}
+  catch(error){toast.error(messageOf(error));}
+  finally{setBusy(false);}
+ };
+ const removeVideo=async videoId=>{
+  try{await api.patch(`/playlist/remove/${videoId}/${playlistId}`);setVideos(current=>current.filter(video=>video._id!==videoId));setPlaylist(current=>({...current,videos:(current?.videos||[]).filter(id=>(typeof id==="string"?id:id?._id)!==videoId)}));toast.success("Video removed");}
+  catch(error){toast.error(messageOf(error));}
+ };
+ if(loading)return <div className="loading-page"><LoaderCircle className="spin"/> Loading playlist…</div>;
+ if(!playlist)return <div className="empty-state"><h3>Playlist not found</h3><Link to="/playlists" className="soft-btn">Back to playlists</Link></div>;
+ const available=channelVideos.filter(video=>!(playlist.videos||[]).some(id=>(typeof id==="string"?id:id?._id)===video._id));
+ return <section className="content-section">
+  <Link to="/playlists" className="back-link"><ArrowLeft size={15}/> All playlists</Link>
+  <PageIntro eyebrow="YOUR COLLECTION" title={playlist.name} description={playlist.description} action={<button className="soft-btn" onClick={()=>setEditing(value=>!value)}><Pencil size={15}/>{editing?"Cancel":"Edit details"}</button>}/>
+  {editing&&<GlassPanel><form className="stack-form" onSubmit={update}><Field label="Playlist name" value={form.name} onChange={event=>setForm({...form,name:event.target.value})} required/><label className="field"><span>Description</span><textarea rows="3" value={form.description} onChange={event=>setForm({...form,description:event.target.value})} required/></label><button className="primary-btn" disabled={busy}>{busy?"Saving…":"Save changes"}</button></form></GlassPanel>}
+  <GlassPanel className="playlist-add-panel"><div><span className="eyebrow">GROW THIS COLLECTION</span><h3>Add a video</h3><p>Choose one of your uploaded videos to add it here.</p></div><div className="playlist-add-controls"><select value={selectedVideo} onChange={event=>setSelectedVideo(event.target.value)}><option value="">Select one of your videos</option>{available.map(video=><option key={video._id} value={video._id}>{video.title}{video.isPublished===false?" · Unpublished":""}</option>)}</select><button className="primary-btn" disabled={!selectedVideo||busy} onClick={addVideo}><Plus size={15}/> Add</button></div></GlassPanel>
+  <div className="playlist-video-heading"><h2>Videos in this playlist</h2><span>{videos.length} videos</span></div>
+  <VideoGrid videos={videos}/>
+  {videos.length>0&&<div className="playlist-remove-list">{videos.map(video=><div key={video._id} className="playlist-remove-row"><span>{video.title}</span><button className="soft-btn danger-text" onClick={()=>removeVideo(video._id)}><Trash2 size={14}/> Remove</button></div>)}</div>}
+ </section>;
+}
+export function DashboardPage(){
+ const [stats,setStats]=useState(null),[videos,setVideos]=useState([]),[loading,setLoading]=useState(true),[busyId,setBusyId]=useState("");
+ const load=async()=>{
+  setLoading(true);
+  try{const [statsResponse,videosResponse]=await Promise.all([api.get("/dashboard/stats"),api.get("/dashboard/videos")]);const data=payload(statsResponse);setStats(data?.stats||data);setVideos(unwrapList(videosResponse));}
+  catch(error){toast.error(messageOf(error));}
+  finally{setLoading(false);}
+ };
+ useEffect(()=>{load();},[]);
+ const togglePublish=async video=>{
+  setBusyId(video._id);
+  try{const response=await api.patch(`/videos/toggle/publish/${video._id}`);const data=payload(response);setVideos(current=>current.map(item=>item._id===video._id?{...item,isPublished:data?.isPublished??!item.isPublished}:item));toast.success(data?.isPublished?"Video published":"Video unpublished");}
+  catch(error){toast.error(messageOf(error));}
+  finally{setBusyId("");}
+ };
+ const deleteVideo=async video=>{
+  if(!window.confirm(`Delete "${video.title}" permanently?`))return;
+  setBusyId(video._id);
+  try{await api.delete(`/videos/${video._id}`);setVideos(current=>current.filter(item=>item._id!==video._id));toast.success("Video deleted");}
+  catch(error){toast.error(messageOf(error));}
+  finally{setBusyId("");}
+ };
+ const metrics=[["Published videos",stats?.totalVideos??0,Video],["Total views",stats?.totalViews??0,Eye],["Total likes",stats?.totalLikes??0,Heart],["Subscribers",stats?.totalSubscribers??0,Users]];
+ if(loading)return <div className="loading-page"><LoaderCircle className="spin"/> Loading creator studio…</div>;
+ return <section className="content-section dashboard-page">
+  <PageIntro eyebrow="YOUR CREATOR SPACE" title="Creator studio" description="Track your channel and manage every upload." action={<Link to="/upload" className="primary-btn"><UploadCloud size={16}/> Upload video</Link>}/>
+  <div className="dashboard-metrics">{metrics.map(([label,value,Icon])=><GlassPanel key={label} className="metric-card"><span className="metric-icon"><Icon size={19}/></span><div><small>{label}</small><strong>{Number(value).toLocaleString()}</strong></div></GlassPanel>)}</div>
+  <div className="dashboard-section-heading"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h2>Your videos</h2><p>Publish or unpublish videos, or remove uploads you no longer need.</p></div><span>{videos.length} uploads</span></div>
+  {!videos.length?<div className="empty-state"><div className="empty-icon"><Video size={25}/></div><h3>Your studio is ready</h3><p>Upload your first video to start building your channel.</p><Link to="/upload" className="primary-btn">Upload a video</Link></div>:<div className="dashboard-video-list">{videos.map(video=><article className="dashboard-video-row glass" key={video._id}><img className="dashboard-thumb" src={video.thumbnail} alt=""/><div className="dashboard-video-info"><b>{video.title}</b><small>{Number(video.views||0).toLocaleString()} views · {video.createdAt?new Date(video.createdAt).toLocaleDateString():"Recently"}</small><span className={video.isPublished?"status-published":"status-draft"}>{video.isPublished?"Published":"Unpublished"}</span></div><div className="dashboard-video-actions">{video.isPublished&&<Link to={`/watch/${video._id}`} className="soft-btn"><Play size={14}/> View</Link>}<button className="soft-btn" disabled={busyId===video._id} onClick={()=>togglePublish(video)}>{video.isPublished?<EyeOff size={14}/>:<Eye size={14}/>} {video.isPublished?"Unpublish":"Publish"}</button><button className="icon-btn danger-icon" disabled={busyId===video._id} title="Delete video" onClick={()=>deleteVideo(video)}><Trash2 size={15}/></button></div></article>)}</div>}
+ </section>;
+}
 export function ComingSoonPage({type="Playlists"}){return <div className="coming-page"><div className="coming-orbit"><Bookmark size={34}/></div><span className="eyebrow">IN THE WORKS</span><h1>{type}, coming into focus.</h1><p>This space is designed and ready for its next chapter. The backend {type.toLowerCase()} API is still being finalized, so this section will activate once its contract is ready.</p><Link to="/" className="primary-btn">Back to discovery <ArrowUpRight size={17}/></Link></div>}
 export function NotFoundPage(){return <div className="coming-page"><span className="eyebrow">404 · LOST IN THE FEED</span><h1>This frame is missing.</h1><p>The page you're looking for doesn't exist or may have moved.</p><Link to="/" className="primary-btn">Go home <ArrowUpRight size={17}/></Link></div>}
