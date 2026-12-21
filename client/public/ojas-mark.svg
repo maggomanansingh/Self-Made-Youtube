@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="OJAS emblem">
+  <defs>
+    <linearGradient id="ojas-flow" x1="18" y1="106" x2="110" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00C896"/>
+      <stop offset=".48" stop-color="#42DCCB"/>
+      <stop offset="1" stop-color="#887BFF"/>
+    </linearGradient>
+    <linearGradient id="ojas-inner" x1="35" y1="91" x2="93" y2="37" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#62E6BD"/>
+      <stop offset="1" stop-color="#887BFF"/>
+    </linearGradient>
+    <filter id="ojas-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="#071410"/>
+  <g fill="none" stroke="url(#ojas-flow)" stroke-linecap="round" stroke-linejoin="round" filter="url(#ojas-glow)">
+    <path stroke-width="7" d="M64 13C53 27 34 34 25 51c-9 17-3 38 12 49 8 6 18 9 27 12 9-3 19-6 27-12 15-11 21-32 12-49C94 34 75 27 64 13Z"/>
+    <path stroke-width="5.2" d="M44 39c-10 13-13 25-7 38 5 10 15 17 27 21 12-4 22-11 27-21 6-13 3-25-7-38"/>
+    <path stroke="url(#ojas-inner)" stroke-width="4.2" d="M48 78c4-9 9-15 16-20 7 5 12 11 16 20"/>
+  </g>
+  <path d="m64 39 5.2 16.8L86 61l-16.8 5.2L64 83l-5.2-16.8L42 61l16.8-5.2L64 39Z" fill="#A8FFE0" filter="url(#ojas-glow)"/>
+</svg>
