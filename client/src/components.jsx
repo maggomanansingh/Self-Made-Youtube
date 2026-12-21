@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import api,{payload,messageOf} from "./api";
 
 export function Logo({ compact = false }) {
-  return <Link to="/" className="brand" aria-label="OJAS home"><img src="/ojas-mark.svg" alt="OJAS emblem" /><span>OJAS</span>{!compact && <small>YOUR WORLD, IN MOTION</small>}</Link>;
+  return <Link to="/" className="brand" aria-label="OJAS home"><img src="/ojas-mark.svg" alt="OJAS emblem" /><span>OJAS</span>{!compact && <small className="brand-devanagari">ओजस्</small>}</Link>;
 }
 const navItems = [
   [Home,"Discover","/"], [Compass,"Explore","/explore"], [Radio,"Subscriptions","/subscriptions"],
