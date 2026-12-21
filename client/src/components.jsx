@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import api,{payload,messageOf} from "./api";
 
 export function Logo({ compact = false }) {
-  return <Link to="/" className="brand" aria-label="VYORA home"><img src="/vyora-mark.svg" /><span>VYORA</span>{!compact && <small>YOUR WORLD, IN MOTION</small>}</Link>;
+  return <Link to="/" className="brand" aria-label="OJAS home"><img src="/ojas-mark.svg" alt="OJAS emblem" /><span>OJAS</span>{!compact && <small>YOUR WORLD, IN MOTION</small>}</Link>;
 }
 const navItems = [
   [Home,"Discover","/"], [Compass,"Explore","/explore"], [Radio,"Subscriptions","/subscriptions"],
@@ -38,7 +38,7 @@ export function Navbar({ onMenu }) {
   const search = (e) => { e.preventDefault(); if(query.trim()) window.location.href = `/?q=${encodeURIComponent(query.trim())}`; };
   const signOut = async () => { try { await logout(); toast.success("Signed out successfully"); window.location.href="/"; } catch { toast.error("Could not sign out"); } };
   return <header className="topbar glass">
-    <div className="topbar-mobile"><button className="icon-btn menu-btn" onClick={onMenu} aria-label="Open navigation"><Menu size={19}/></button><span className="topbar-mobile-title">VYORA</span></div>
+    <div className="topbar-mobile"><button className="icon-btn menu-btn" onClick={onMenu} aria-label="Open navigation"><Menu size={19}/></button><span className="topbar-mobile-title">OJAS</span></div>
     <form className="searchbox" onSubmit={search}><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search videos and creators..." aria-label="Search videos"/><kbd>↵</kbd></form>
     <div className="nav-actions">
       <button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label="Toggle light and dark mode" title={`Switch to ${theme==="dark"?"light":"dark"} mode`}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>
@@ -56,7 +56,7 @@ export function VideoCard({ video, index=0, onRemove }) {
   const stats=[video?.views != null ? `${Number(video.views).toLocaleString()} views` : null,video?.createdAt ? new Date(video.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ") || "Creator video";
   return <motion.article className="video-card" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:Math.min(index*.045,.3),duration:.4}} whileHover={{y:-5}}>
     <Link to={id? `/watch/${id}` : "#"} className="thumb-wrap"><img src={thumb} alt={video?.title || "Video thumbnail"} loading="lazy"/><span className="play-overlay"><Play fill="currentColor" size={22}/></span>{video?.duration&&<span className="duration">{video.duration}</span>}</Link>
-    <div className="video-meta"><img className="creator-avatar" src={owner?.avatar || "https://i.pravatar.cc/80?img=32"} alt=""/><div className="video-copy"><Link to={id?`/watch/${id}`:"#"} className="video-title">{video?.title || "Untitled video"}</Link><span>{owner?.fullname || owner?.username || "VYORA creator"}</span><span>{stats}</span></div>{onRemove && <button className="video-remove-btn" type="button" onClick={()=>onRemove(id)} title="Remove from playlist"><X size={15}/> Remove</button>}</div>
+    <div className="video-meta"><img className="creator-avatar" src={owner?.avatar || "https://i.pravatar.cc/80?img=32"} alt=""/><div className="video-copy"><Link to={id?`/watch/${id}`:"#"} className="video-title">{video?.title || "Untitled video"}</Link><span>{owner?.fullname || owner?.username || "OJAS creator"}</span><span>{stats}</span></div>{onRemove && <button className="video-remove-btn" type="button" onClick={()=>onRemove(id)} title="Remove from playlist"><X size={15}/> Remove</button>}</div>
   </motion.article>;
 }
 export function VideoGrid({ videos=[], loading=false, onRemove }) {
@@ -115,4 +115,4 @@ export function PlaylistMenu({videoId}) {
 }
 export function GlassPanel({children,className=""}) { return <div className={`glass panel ${className}`}>{children}</div>; }
 export function Field({label,...props}) { return <label className="field"><span>{label}</span><input {...props}/></label>; }
-export function AuthLayout({children,title,subtitle}) { return <div className="auth-layout"><div className="auth-art"><Logo/><div className="art-ring ring-one"/><div className="art-ring ring-two"/><div className="art-copy"><span className="eyebrow">A NEW WAY TO WATCH</span><h2>Stories move us.<br/><em>Make yours move.</em></h2><p>Discover a universe of creators, ideas, and moments worth sharing.</p><div className="art-stats"><div><b>01</b><span>Discover</span></div><div><b>02</b><span>Create</span></div><div><b>03</b><span>Connect</span></div></div></div></div><div className="auth-form-wrap"><div className="auth-mobile-brand"><Logo/></div><div className="auth-heading"><span className="eyebrow">WELCOME TO VYORA</span><h1>{title}</h1><p>{subtitle}</p></div>{children}</div></div>; }
+export function AuthLayout({children,title,subtitle}) { return <div className="auth-layout"><div className="auth-art"><Logo/><div className="art-ring ring-one"/><div className="art-ring ring-two"/><div className="art-copy"><span className="eyebrow">A NEW WAY TO WATCH</span><h2>Stories move us.<br/><em>Make yours move.</em></h2><p>Discover a universe of creators, ideas, and moments worth sharing.</p><div className="art-stats"><div><b>01</b><span>Discover</span></div><div><b>02</b><span>Create</span></div><div><b>03</b><span>Connect</span></div></div></div></div><div className="auth-form-wrap"><div className="auth-mobile-brand"><Logo/></div><div className="auth-heading"><span className="eyebrow">WELCOME TO OJAS</span><h1>{title}</h1><p>{subtitle}</p></div>{children}</div></div>; }
