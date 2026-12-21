@@ -44,6 +44,13 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
     }
     const playlists = await Playlist.find({
         owner : userId
+    }).populate({
+        path:"videos",
+        select:"title description thumbnail videoFile duration views owner isPublished",
+        populate:{
+            path:"owner",
+            select:"username avatar",
+        }
     })
 
     res.status(200).json(new ApiResponse(200,playlists,"playlist created sucessfully"))
@@ -55,7 +62,14 @@ const getPlaylistById = asyncHandler(async (req, res) => {
         throw new ApiError(400,"Invalid playlist Id")
     }
     //TODO: get playlist by id
-    const playlist = await Playlist.findById(playlistId)
+    const playlist = await Playlist.findById(playlistId).populate({
+        path:"videos",
+        select:"title description thumbnail videoFile duration views owner isPublished",
+        populate:{
+            path:"owner",
+            select:"username avatar",
+        }
+    })
 
     if(!playlist){
         throw new ApiError(404, "Playlist not found")
