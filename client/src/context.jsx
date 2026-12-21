@@ -5,7 +5,7 @@ const ThemeContext = createContext(null);
 const AuthContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem("ojas-theme") || "dark");
+  const [theme, setTheme] = useState(() => localStorage.getItem("ojas-theme") || localStorage.getItem("vyora-theme") || "dark");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("ojas-theme", theme);
