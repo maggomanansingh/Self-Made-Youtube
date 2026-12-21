@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, NavLink } from "react-router-dom";
-import { Home, Compass, Clock3, Heart, Radio, LayoutDashboard, ListVideo, Upload, Search, Sun, Moon, Menu, X, LogIn, UserRound, LogOut, Sparkles, Play, Film, Settings2, MessageSquare, ListPlus, Check } from "lucide-react";
+import { Home, Compass, Clock3, Heart, Radio, LayoutDashboard, ListVideo, Upload, Search, Sun, Moon, Menu, X, LogIn, UserRound, LogOut, Sparkles, Play, Film, Settings2, MessageSquare, ListPlus, Check, ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth, useTheme } from "./context";
 import toast from "react-hot-toast";
