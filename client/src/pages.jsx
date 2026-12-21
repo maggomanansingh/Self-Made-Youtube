@@ -103,15 +103,12 @@ export function PlaylistDetailPage(){
    const data=payload(playlistResponse);
    const current=Array.isArray(data)?data[0]:data?.playlist||data;
    setPlaylist(current);setForm({name:current?.name||"",description:current?.description||""});
-   setChannelVideos(unwrapList(channelResponse));
-   const ids=current?.videos||[];
-   const details=await Promise.all(ids.map(async id=>{
-    const videoId=typeof id==="string"?id:id?._id;
-    if(!videoId)return null;
-    try{const response=await api.get(`/videos/${videoId}`);const result=payload(response);return Array.isArray(result)?result[0]||null:result?.video||result||null;}
-    catch{return null;}
-   }));
-   setVideos(details.filter(Boolean));
+   const ownedVideos=unwrapList(channelResponse);
+   setChannelVideos(ownedVideos);
+   // Use the dashboard list instead of GET /videos/:id: that endpoint increments
+   // the video's view count whenever it is requested.
+   const playlistIds=new Set((current?.videos||[]).map(id=>typeof id==="string"?id:id?._id));
+   setVideos(ownedVideos.filter(video=>playlistIds.has(video._id)&&video.isPublished!==false));
   }catch(error){toast.error(messageOf(error));}
   finally{setLoading(false);}
  };
