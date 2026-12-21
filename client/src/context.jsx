@@ -5,10 +5,10 @@ const ThemeContext = createContext(null);
 const AuthContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem("vyora-theme") || "dark");
+  const [theme, setTheme] = useState(() => localStorage.getItem("ojas-theme") || "dark");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("vyora-theme", theme);
+    localStorage.setItem("ojas-theme", theme);
   }, [theme]);
   const value = useMemo(() => ({ theme, toggleTheme: () => setTheme((v) => v === "dark" ? "light" : "dark") }), [theme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
