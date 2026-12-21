@@ -47,40 +47,16 @@ function CollectionPage({title,endpoint,eyebrow,description}) {
  const [items,setItems]=useState([]),[loading,setLoading]=useState(true);
  useEffect(()=>{
   let active=true;
-  const load=async()=>{
-   try {
-    const response=await api.get(endpoint);
+  api.get(endpoint)
+   .then(response=>{
     const list=unwrapList(response);
-    let videos=endpoint==="/likes/videos"?list.map(item=>item.videos||item.video).filter(Boolean):list;
-    if(endpoint==="/likes/videos"){
-     // The liked-videos aggregation currently returns only the owner's username.
-     // Resolve each unique creator through the existing public channel endpoint
-     // so VideoCard receives the avatar and full name from the backend.
-     const usernames=[...new Set(videos.map(video=>video?.owner?.username).filter(Boolean))];
-     const profiles=await Promise.all(usernames.map(async username=>{
-      try {
-       const profileResponse=await api.get(`/users/c/${encodeURIComponent(username)}`);
-       const data=payload(profileResponse);
-       return [username,data?.user||data];
-      } catch {
-       return [username,null];
-      }
-     }));
-     const profileByUsername=new Map(profiles);
-     videos=videos.map(video=>{
-      const owner=video?.owner||{};
-      const profile=profileByUsername.get(owner.username);
-      return profile?{...video,ownerDetails:{...owner,...profile}}:video;
-     });
-    }
+    const videos=endpoint==="/likes/videos"
+     ?list.map(item=>item.videos||item.video).filter(Boolean)
+     :list;
     if(active)setItems(videos);
-   } catch(error) {
-    if(active)toast.error(messageOf(error));
-   } finally {
-    if(active)setLoading(false);
-   }
-  };
-  load();
+   })
+   .catch(error=>{if(active)toast.error(messageOf(error))})
+   .finally(()=>{if(active)setLoading(false)});
   return ()=>{active=false};
  },[endpoint]);
  return <section className="content-section"><PageIntro eyebrow={eyebrow} title={title} description={description}/><VideoGrid videos={items} loading={loading}/></section>;
