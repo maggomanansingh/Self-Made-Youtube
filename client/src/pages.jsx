@@ -9,11 +9,47 @@ import {PageIntro,VideoGrid,GlassPanel,AuthLayout,Field,PlaylistMenu} from "./co
 
 const unwrapList=(res)=>{const d=payload(res); if(Array.isArray(d))return d; return d?.videos||d?.docs||d?.results||d?.comments||d?.tweets||d?.history||[]};
 export function HomePage(){
- const [videos,setVideos]=useState([]),[loading,setLoading]=useState(true),[searchParams]=useSearchParams();
+ const [videos,setVideos]=useState([]),[history,setHistory]=useState([]),[loading,setLoading]=useState(true),[searchParams]=useSearchParams();
  const q=searchParams.get("q")||"";
- useEffect(()=>{let live=true;api.get("/videos",{params:{page:1,limit:24,...(q?{query:q}:{})}}).then(r=>{if(live)setVideos(unwrapList(r))}).catch(e=>toast.error(messageOf(e))).finally(()=>live&&setLoading(false));return()=>{live=false}},[q]);
- return <><section className="hero glass"><div className="hero-glow"/><div className="hero-content"><span className="eyebrow"><Sparkles size={13}/> THE WORLD IS YOUR PLAYLIST</span><h1>Find your next<br/><em>favorite thing.</em></h1><p>Fresh perspectives, curious minds, and stories that stay with you. All in one place.</p><div className="hero-actions"><a href="#latest" className="primary-btn">Explore videos <ArrowUpRight size={17}/></a><Link to="/upload" className="soft-btn"><Play size={15}/> Share your story</Link></div><div className="hero-note"><span className="live-pulse"/> A community built around creativity</div></div><div className="hero-visual"><div className="hero-image image-a"><img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=700" alt="Live concert"/></div><div className="hero-image image-b"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600" alt="Creator working"/></div><div className="floating-play"><Play fill="currentColor" size={25}/></div><div className="floating-tag">✦ Curated for you</div></div></section>
- <section id="latest" className="content-section"><PageIntro eyebrow={q?"SEARCH RESULTS":"YOUR DAILY DOSE OF DISCOVERY"} title={q?`Results for “${q}”`:"Fresh on VYORA"} description="A little inspiration for wherever your curiosity takes you." action={<span className="section-count">{videos.length} videos <TrendingUp size={15}/></span>}/><VideoGrid videos={videos} loading={loading}/></section></>;
+ useEffect(()=>{
+  let live=true;
+  Promise.all([
+   api.get("/videos",{params:{page:1,limit:24,...(q?{query:q}:{})}}),
+   api.get("/users/history").catch(()=>null)
+  ]).then(([videoResponse,historyResponse])=>{
+   if(!live)return;
+   setVideos(unwrapList(videoResponse));
+   if(historyResponse){const list=unwrapList(historyResponse);setHistory(list.map(item=>item?.video||item?.videos||item).filter(Boolean).slice(0,4));}
+  }).catch(error=>toast.error(messageOf(error))).finally(()=>live&&setLoading(false));
+  return()=>{live=false};
+ },[q]);
+ const featured=videos[0];
+ const releases=videos.slice(1,4);
+ const continueItems=history.length?history:videos.slice(0,3);
+ const owner=featured?.ownerDetails||(featured?.owner&&typeof featured.owner==="object"?featured.owner:{});
+ return <section className="home-dashboard">
+  <div className="home-main-column">
+   <nav className="home-category-nav glass" aria-label="Discover sections">
+    <Link className="category-active" to="/">For you</Link><Link to="/explore">Explore</Link><Link to="/subscriptions">Subscriptions</Link><Link to="/tweets">Creator posts</Link><Link to="/playlists">Collections</Link>
+   </nav>
+   {featured?<article className="featured-video glass" style={{"--featured-image":`url("${featured.thumbnail||"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1400"}")`}}>
+    <div className="featured-shade"/>
+    <div className="featured-topline"><span className="featured-pill"><Sparkles size={13}/> Featured for you</span><span className="featured-index">01 / {String(videos.length).padStart(2,"0")}</span></div>
+    <div className="featured-copy"><span className="eyebrow">VYORA SPOTLIGHT</span><h1>{featured.title||"Discover your next story"}</h1><p>{featured.description||"Explore a new perspective from the VYORA creator community."}</p><div className="featured-meta"><span><Eye size={14}/> {Number(featured.views||0).toLocaleString()} views</span><span>{owner.username?("@"+owner.username):"VYORA creator"}</span></div><div className="featured-actions"><Link to={`/watch/${featured._id}`} className="primary-btn"><Play size={16} fill="currentColor"/> Watch now</Link><Link to="/playlists" className="soft-btn"><Bookmark size={16}/> Explore playlists</Link></div></div>
+   </article>:<article className="featured-video featured-empty glass"><div className="featured-copy"><span className="eyebrow"><Sparkles size={13}/> YOUR WORLD, IN MOTION</span><h1>{q? `No videos found for “${q}”`:"Your next favourite story is waiting."}</h1><p>{q?"Try another search to discover more creators.":"Discover creators, explore fresh ideas and find videos worth coming back to."}</p><div className="featured-actions"><Link to="/explore" className="primary-btn">Explore VYORA <ArrowUpRight size={16}/></Link><Link to="/upload" className="soft-btn"><UploadCloud size={16}/> Share your story</Link></div></div></article>}
+   <div className="home-section-heading"><div><span className="eyebrow">HANDPICKED FOR YOUR FEED</span><h2>You might like</h2></div><Link to="/explore" className="home-see-all">See all <ArrowUpRight size={15}/></Link></div>
+   <VideoGrid videos={videos.slice(featured?1:0,5)} loading={loading}/>
+  </div>
+  <aside className="home-right-column">
+   <section className="right-glass-panel glass"><div className="right-panel-heading"><div><span className="eyebrow">FRESHLY UPLOADED</span><h2>New releases</h2></div><Link to="/explore" aria-label="See all new releases"><ArrowUpRight size={17}/></Link></div>
+    {releases.length?releases.map((video,index)=><Link to={`/watch/${video._id}`} className="release-item" key={video._id||index}><div className="release-thumb"><img src={video.thumbnail||"https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=600"} alt=""/><span><Play size={12} fill="currentColor"/></span></div><div className="release-copy"><b>{video.title||"Untitled video"}</b><small>{Number(video.views||0).toLocaleString()} views</small></div></Link>):<p className="right-empty">{loading?"Loading new releases…":"New videos will appear here."}</p>}
+   </section>
+   <section className="right-glass-panel glass continue-panel"><div className="right-panel-heading"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue watching</h2></div><Clock3 size={18}/></div>
+    {continueItems.length?continueItems.map((video,index)=><Link to={`/watch/${video._id}`} className="continue-item" key={video._id||index}><img src={video.thumbnail||"https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=300"} alt=""/><span><b>{video.title||"Untitled video"}</b><small>{video.owner?.username?("@"+video.owner.username):"VYORA video"}</small></span><Play size={15}/></Link>):<p className="right-empty">Your viewing history will appear here.</p>}
+   </section>
+   <div className="home-side-note"><span className="side-note-orb"><Sparkles size={16}/></span><b>Made for your curiosity.</b><p>Find creators, ideas and stories that move you.</p></div>
+  </aside>
+ </section>;
 }
 export function ExplorePage(){return <HomePage/>}
 export function LoginPage(){
