@@ -105,10 +105,10 @@ export function PlaylistDetailPage(){
    setPlaylist(current);setForm({name:current?.name||"",description:current?.description||""});
    const ownedVideos=unwrapList(channelResponse);
    setChannelVideos(ownedVideos);
-   // Use the dashboard list instead of GET /videos/:id: that endpoint increments
-   // the video's view count whenever it is requested.
-   const playlistIds=new Set((current?.videos||[]).map(id=>typeof id==="string"?id:id?._id));
-   setVideos(ownedVideos.filter(video=>playlistIds.has(video._id)&&video.isPublished!==false));
+   // The playlist endpoint already returns populated video documents,
+   // including each video's populated owner (username and avatar).
+   // Use those objects directly so VideoCard can render creator details.
+   setVideos(Array.isArray(current?.videos) ? current.videos.filter(Boolean) : []);
   }catch(error){toast.error(messageOf(error));}
   finally{setLoading(false);}
  };
