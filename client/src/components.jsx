@@ -16,16 +16,19 @@ const navItems = [
 ];
 export function Sidebar({ open, onClose }) {
   const { user } = useAuth();
-  return <><div className={`sidebar-backdrop ${open ? "show" : ""}`} onClick={onClose}/><aside className={`sidebar glass ${open ? "open" : ""}`}>
-    <div className="side-top"><Logo compact/><button className="icon-btn mobile-only" onClick={onClose}><X size={18}/></button></div>
-    <p className="side-label">MENU</p>
-    <nav className="side-nav">{navItems.map(([Icon,label,to])=><NavLink end={to==="/"} key={to} to={to} onClick={onClose} className={({isActive})=>`nav-link ${isActive?"active":""}`}><Icon size={18}/><span>{label}</span>{label==="Creator studio" && <span className="soon-dot"/>}</NavLink>)}</nav>
-    <div className="side-divider"/>
-    <p className="side-label">YOUR SPACE</p>
-    <NavLink to={user ? `/channel/${user.username}` : "/login"} onClick={onClose} className="nav-link"><UserRound size={18}/><span>My channel</span></NavLink>
-    <div className="side-promo"><div className="promo-orb"><Sparkles size={19}/></div><strong>Make something memorable.</strong><p>Your next story deserves an audience.</p><Link to="/upload" className="promo-link" onClick={onClose}>Start creating <span>↗</span></Link></div>
-    <div className="side-foot">© 2026 VYORA <span>Made for creators</span></div>
-  </aside></>;
+  return <>
+    <div className={`sidebar-backdrop ${open ? "show" : ""}`} onClick={onClose}/>
+    <aside className={`sidebar glass ${open ? "open" : ""}`} aria-label="Main navigation">
+      <div className="side-top"><Logo compact/><button className="icon-btn mobile-only" onClick={onClose} aria-label="Close navigation"><X size={18}/></button></div>
+      <nav className="side-nav">
+        {navItems.map(([Icon,label,to])=><NavLink end={to==="/"} key={to} to={to} onClick={onClose} title={label} aria-label={label} className={({isActive})=>`nav-link ${isActive?"active":""}`}><Icon size={20}/><span>{label}</span></NavLink>)}
+      </nav>
+      <div className="side-rail-bottom">
+        <Link to={user ? `/channel/${user.username}` : "/login"} className="nav-link" title="My channel" aria-label="My channel" onClick={onClose}><UserRound size={20}/><span>My channel</span></Link>
+        <Link to="/upload" className="rail-create" title="Create video" aria-label="Create video" onClick={onClose}><Upload size={19}/><span>Create</span></Link>
+      </div>
+    </aside>
+  </>;
 }
 export function Navbar({ onMenu }) {
   const { theme, toggleTheme } = useTheme();
@@ -35,12 +38,11 @@ export function Navbar({ onMenu }) {
   const search = (e) => { e.preventDefault(); if(query.trim()) window.location.href = `/?q=${encodeURIComponent(query.trim())}`; };
   const signOut = async () => { try { await logout(); toast.success("Signed out successfully"); window.location.href="/"; } catch { toast.error("Could not sign out"); } };
   return <header className="topbar glass">
-    <div className="nav-left"><button className="icon-btn menu-btn" onClick={onMenu}><Menu size={20}/></button><Logo/></div>
-    <form className="searchbox" onSubmit={search}><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search videos, creators..." aria-label="Search videos"/><kbd>↵</kbd></form>
+    <div className="topbar-mobile"><button className="icon-btn menu-btn" onClick={onMenu} aria-label="Open navigation"><Menu size={19}/></button><span className="topbar-mobile-title">VYORA</span></div>
+    <form className="searchbox" onSubmit={search}><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search videos and creators..." aria-label="Search videos"/><kbd>↵</kbd></form>
     <div className="nav-actions">
       <button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label="Toggle light and dark mode" title={`Switch to ${theme==="dark"?"light":"dark"} mode`}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>
-      <Link to="/upload" className="upload-nav"><Upload size={16}/><span>Create</span></Link>
-      {user ? <div className="profile-wrap"><button className="avatar-button" onClick={()=>setProfileOpen(v=>!v)}><img src={user.avatar || "https://i.pravatar.cc/80?img=12"} alt="Profile"/><span className="online-dot"/></button>{profileOpen && <div className="profile-menu glass"><strong>{user.fullname || user.username}</strong><small>@{user.username}</small><Link to={`/channel/${user.username}`} onClick={()=>setProfileOpen(false)}>My channel</Link><button onClick={signOut}><LogOut size={15}/> Sign out</button></div>}</div> : <Link to="/login" className="login-nav"><LogIn size={16}/> Sign in</Link>}
+      {user ? <div className="profile-wrap"><button className="avatar-button" onClick={()=>setProfileOpen(v=>!v)} aria-expanded={profileOpen} aria-label="Open profile menu"><img src={user.avatar || "https://i.pravatar.cc/80?img=12"} alt="Profile"/></button>{profileOpen && <div className="profile-menu glass"><strong>{user.fullname || user.username}</strong><small>@{user.username}</small><Link to={`/channel/${user.username}`} onClick={()=>setProfileOpen(false)}>My channel</Link><button onClick={signOut}><LogOut size={15}/> Sign out</button></div>}</div> : <Link to="/login" className="login-nav"><LogIn size={16}/> Sign in</Link>}
     </div>
   </header>;
 }
