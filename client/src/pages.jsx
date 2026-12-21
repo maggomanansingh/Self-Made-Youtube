@@ -130,7 +130,7 @@ export function PlaylistDetailPage(){
  };
  if(loading)return <div className="loading-page"><LoaderCircle className="spin"/> Loading playlist…</div>;
  if(!playlist)return <div className="empty-state"><h3>Playlist not found</h3><Link to="/playlists" className="soft-btn">Back to playlists</Link></div>;
- const available=channelVideos.filter(video=>!(playlist.videos||[]).some(id=>(typeof id==="string"?id:id?._id)===video._id));
+ const available=channelVideos.filter(video=>video.isPublished!==false&&!(playlist.videos||[]).some(id=>(typeof id==="string"?id:id?._id)===video._id));
  return <section className="content-section">
   <Link to="/playlists" className="back-link"><ArrowLeft size={15}/> All playlists</Link>
   <PageIntro eyebrow="YOUR COLLECTION" title={playlist.name} description={playlist.description} action={<button className="soft-btn" onClick={()=>setEditing(value=>!value)}><Pencil size={15}/>{editing?"Cancel":"Edit details"}</button>}/>
