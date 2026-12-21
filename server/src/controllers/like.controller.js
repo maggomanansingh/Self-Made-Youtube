@@ -129,7 +129,8 @@ const getLikedVideos = asyncHandler(async (req, res) => {
                                 pipeline:[
                                     {
                                         $project:{
-                                            username:1
+                                            username:1,
+                                            avatar:1
                                         }
                                     }
                                 ]
