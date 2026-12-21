@@ -76,7 +76,7 @@
 
 
 /* ==========================================
-   VYORA — EMERALD DIMENSION VISUAL SYSTEM
+   OJAS — EMERALD DIMENSION VISUAL SYSTEM
 ========================================== */
 :root{
  color-scheme:dark;
@@ -213,7 +213,7 @@ body{
 
 
 /* =========================================================
-   VYORA — LIQUID HOLOGRAPHIC / EMERALD DIMENSION
+   OJAS — LIQUID HOLOGRAPHIC / EMERALD DIMENSION
    Unified application-wide visual layer
 ========================================================= */
 
@@ -273,9 +273,9 @@ body:before{
   content:"";position:fixed;z-index:-1;pointer-events:none;width:420px;height:420px;
   left:24%;top:42%;border-radius:50%;
   background:radial-gradient(circle,rgba(0,200,150,.07),transparent 68%);
-  filter:blur(22px);animation:vyora-drift 18s ease-in-out infinite alternate;
+  filter:blur(22px);animation:ojas-drift 18s ease-in-out infinite alternate;
 }
-@keyframes vyora-drift{from{transform:translate3d(-5%,0,0) scale(.9)}to{transform:translate3d(12%,-9%,0) scale(1.12)}}
+@keyframes ojas-drift{from{transform:translate3d(-5%,0,0) scale(.9)}to{transform:translate3d(12%,-9%,0) scale(1.12)}}
 .glass{
   background:var(--surface);border:1px solid var(--line);
   box-shadow:var(--shadow);backdrop-filter:blur(24px) saturate(145%);
@@ -408,8 +408,8 @@ body:before{
 .video-remove-btn{background:rgba(255,113,133,.08);border-color:rgba(255,113,133,.22)}
 .empty-state,.coming-page{border:1px solid var(--line);border-radius:22px;background:var(--surface)}
 .empty-icon,.coming-orbit,.playlist-card-icon,.metric-icon{background:linear-gradient(145deg,rgba(0,200,150,.17),rgba(136,123,255,.12));color:var(--accent)}
-.skeleton{background:linear-gradient(90deg,var(--surface-soft),rgba(98,230,189,.10),var(--surface-soft));background-size:200% 100%;animation:vyora-shimmer 1.7s linear infinite}
-@keyframes vyora-shimmer{to{background-position:-200% 0}}
+.skeleton{background:linear-gradient(90deg,var(--surface-soft),rgba(98,230,189,.10),var(--surface-soft));background-size:200% 100%;animation:ojas-shimmer 1.7s linear infinite}
+@keyframes ojas-shimmer{to{background-position:-200% 0}}
 /* Content pages, creator pages, forms and dashboard */
 .content-section,.narrow-page{min-width:0}
 .narrow-page{max-width:850px}
